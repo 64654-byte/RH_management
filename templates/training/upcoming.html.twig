@@ -1,0 +1,141 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Formations à Venir - HRFlow{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="page-header animate-in">
+        <h1>
+            <i class="bi bi-calendar-event text-primary me-2"></i> Formations à Venir
+        </h1>
+        <p>Découvrez les formations programmées pour bientôt.</p>
+    </div>
+
+    {# ─── Filter & Action Bar ─── #}
+    <div class="row g-3 mb-5 animate-in">
+        <div class="col-auto">
+            <a href="{{ path('training_catalog') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-arrow-left"></i> Retour au catalogue
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_my_trainings') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-bookmark-fill"></i> Mes Formations
+            </a>
+        </div>
+    </div>
+
+    {# ─── Training Grid ─── #}
+    {% if trainings|length > 0 %}
+        <div class="row g-4 animate-in">
+            {% for training in trainings %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card-hrflow h-100 d-flex flex-column training-card">
+                        {# Card Header with Badge #}
+                        <div class="card-header-hrflow p-4 border-bottom">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title fw-bold mb-0 flex-grow-1">{{ training.title }}</h6>
+                                <span class="badge text-bg-info ms-2">À venir</span>
+                            </div>
+                            {% if training.trainerName %}
+                                <p class="small text-muted mb-0">
+                                    <i class="bi bi-person-fill text-primary"></i> {{ training.trainerName }}
+                                </p>
+                            {% endif %}
+                        </div>
+
+                        {# Card Body #}
+                        <div class="card-body flex-grow-1 p-4">
+                            {# Description #}
+                            {% if training.description %}
+                                <p class="text-muted small mb-3">
+                                    {{ training.description ? training.description|slice(0, 100) ~ '...' : 'Aucune description disponible' }}
+                                </p>
+                            {% else %}
+                                <p class="text-muted small mb-3 fst-italic">Aucune description disponible</p>
+                            {% endif %}
+
+                            {# Training Details #}
+                            <div class="training-details mb-4">
+                                <div class="detail-item mb-2">
+                                    <span class="text-muted small">
+                                        <i class="bi bi-clock-fill text-primary me-1"></i> Durée
+                                    </span>
+                                    <div class="fw-semibold">{{ training.getDurationLabel() }}</div>
+                                </div>
+
+                                <div class="detail-item mb-2">
+                                    <span class="text-muted small">
+                                        <i class="bi bi-calendar-event text-primary me-1"></i> Date de début
+                                    </span>
+                                    <div class="fw-semibold">{{ training.startDate|date('d/m/Y') }}</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span class="text-muted small">
+                                        <i class="bi bi-person-check text-primary me-1"></i> Formateur
+                                    </span>
+                                    <div class="fw-semibold">{{ training.trainerName ?? 'À confirmer' }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Card Footer with CTA #}
+                        <div class="card-footer-hrflow p-4 border-top bg-light">
+                            <a href="{{ path('training_show', {id: training.id}) }}" class="btn btn-hrflow w-100">
+                                <i class="bi bi-arrow-right-circle"></i> Voir détails
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {# Empty State #}
+        <div class="empty-state py-5 text-center animate-in">
+            <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+            <h5 class="mb-2">Aucune formation prévue</h5>
+            <p class="text-muted mb-4">Il n'y a pas de formations prévues pour le moment. Veuillez revenir ultérieurement.</p>
+            <a href="{{ path('training_catalog') }}" class="btn btn-hrflow">
+                <i class="bi bi-arrow-left"></i> Retour au catalogue
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .training-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #f0f0f0;
+    }
+
+    .training-card:hover {
+        box-shadow: 0 12px 24px rgba(99, 102, 241, 0.15);
+        transform: translateY(-4px);
+    }
+
+    .card-header-hrflow {
+        background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);
+    }
+
+    .training-details {
+        background: #f8fafc;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+    }
+
+    .detail-item {
+        padding: 0.5rem 0;
+    }
+
+    .card-footer-hrflow {
+        background-color: #f8fafc;
+    }
+
+    @media (max-width: 768px) {
+        .training-card:hover {
+            transform: translateY(-2px);
+        }
+    }
+</style>
+{% endblock %}

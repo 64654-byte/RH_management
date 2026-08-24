@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Mon Profil - HRFlow{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Modifier Votre Profil</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+                    
+                    <div class="form-group mb-3">
+                        {{ form_label(form.phone, 'Téléphone', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.phone) }}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        {{ form_label(form.address, 'Adresse', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.address, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.address) }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                {{ form_label(form.hireDate, 'Date d\'embauche', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.hireDate, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.hireDate) }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                {{ form_label(form.department, 'Département', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.department, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.department) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                {{ form_label(form.position, 'Poste', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.position, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.position) }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                {{ form_label(form.contractType, 'Type de contrat', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.contractType, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.contractType) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        {{ form_label(form.documents, 'Documents administratifs', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.documents, {'attr': {'class': 'form-control', 'rows': '3'}}) }}
+                        <small class="form-text text-muted d-block mt-2">{{ form_help(form.documents) }}</small>
+                        {{ form_errors(form.documents) }}
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-between">
+                        <a href="{{ path('employee_profile_show') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

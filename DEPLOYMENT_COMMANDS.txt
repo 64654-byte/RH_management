@@ -1,0 +1,184 @@
+═══════════════════════════════════════════════════════════════════
+  HRFLOW - PRODUCTION DEPLOYMENT COMMANDS
+═══════════════════════════════════════════════════════════════════
+
+✅ PREPARATION COMPLETED:
+  - Database indexes added to all entities
+  - Entities optimized for production queries
+  - Deployment scripts created
+
+═══════════════════════════════════════════════════════════════════
+📋 QUICK DEPLOYMENT CHECKLIST
+═══════════════════════════════════════════════════════════════════
+
+1. ☐ Copy .env.prod.local.example to .env.prod.local
+2. ☐ Configure production database credentials
+3. ☐ Set APP_SECRET (generate with: php -r "echo bin2hex(random_bytes(16));")
+4. ☐ Configure MAILER_DSN with production SMTP
+5. ☐ Upload files to production server
+6. ☐ Run deployment script (see below)
+7. ☐ Test application
+
+═══════════════════════════════════════════════════════════════════
+🚀 DEPLOYMENT COMMANDS (Run on Production Server)
+═══════════════════════════════════════════════════════════════════
+
+FOR LINUX/UNIX:
+───────────────
+# Make script executable
+chmod +x deploy-production.sh
+
+# Run deployment
+./deploy-production.sh
+
+
+FOR WINDOWS:
+────────────
+# Run in PowerShell
+powershell -ExecutionPolicy Bypass -File deploy-production.ps1
+
+
+MANUAL DEPLOYMENT (Step by Step):
+──────────────────────────────────
+1. Install dependencies:
+   composer install --no-dev --optimize-autoloader --classmap-authoritative
+
+2. Clear cache:
+   php bin/console cache:clear --env=prod --no-warmup
+
+3. Apply database migrations (creates indexes):
+   php bin/console doctrine:migrations:migrate --no-interaction --env=prod
+
+4. Warmup cache:
+   php bin/console cache:warmup --env=prod
+
+5. Compile assets:
+   php bin/console asset-map:compile --env=prod
+
+6. Optimize environment:
+   composer dump-env prod
+
+7. Set permissions (Linux):
+   chmod -R 775 var/
+   chown -R www-data:www-data var/
+
+═══════════════════════════════════════════════════════════════════
+🗄️ DATABASE OPTIMIZATION - INDEXES ADDED
+═══════════════════════════════════════════════════════════════════
+
+User Table:
+  - idx_user_email (for login/search)
+  - idx_user_name (for name searches)
+
+Leave Request Table:
+  - idx_leave_user (user's requests)
+  - idx_leave_status (status filtering)
+  - idx_leave_created (sorting)
+  - idx_leave_start_date (date queries)
+
+Permission Request Table:
+  - idx_permission_user (user's requests)
+  - idx_permission_status (status filtering)
+  - idx_permission_created (sorting)
+  - idx_permission_date (date queries)
+
+Training Table:
+  - idx_training_status (published/draft)
+  - idx_training_start_date (upcoming)
+  - idx_training_created (recent)
+
+Training Enrollment Table:
+  - idx_enrollment_user (user enrollments)
+  - idx_enrollment_training (participants)
+  - idx_enrollment_status (pending/approved)
+  - idx_enrollment_created (recent)
+
+═══════════════════════════════════════════════════════════════════
+✨ PRODUCTION ENVIRONMENT SETTINGS
+═══════════════════════════════════════════════════════════════════
+
+Required in .env.prod.local:
+
+APP_ENV=prod
+APP_DEBUG=0
+APP_SECRET=<32-char-hex-string>
+DATABASE_URL="mysql://user:pass@host:3306/dbname?serverVersion=8.0.32"
+MAILER_DSN=smtp://smtp.gmail.com:587?encryption=tls&username=X&password=Y
+DEFAULT_URI=https://your-domain.com
+
+═══════════════════════════════════════════════════════════════════
+🔍 VERIFICATION COMMANDS
+═══════════════════════════════════════════════════════════════════
+
+# Check application status
+php bin/console about --env=prod
+
+# Verify database connection
+php bin/console dbal:run-sql "SELECT 1" --env=prod
+
+# List all routes
+php bin/console debug:router --env=prod
+
+# Check for errors
+php bin/console lint:container --env=prod
+
+# Monitor logs
+tail -f var/log/prod.log           # Linux
+Get-Content var\log\prod.log -Wait  # Windows
+
+═══════════════════════════════════════════════════════════════════
+⚡ PERFORMANCE TIPS
+═══════════════════════════════════════════════════════════════════
+
+1. Enable OPcache in php.ini:
+   opcache.enable=1
+   opcache.memory_consumption=256
+   opcache.interned_strings_buffer=16
+   opcache.max_accelerated_files=20000
+
+2. Use PHP 8.4+ for best performance
+
+3. Enable APCu for better caching:
+   composer require symfony/cache
+   # Set APP_CACHE=cache.adapter.apcu
+
+4. Use Redis for sessions (optional):
+   composer require symfony/redis-messenger
+   # Set SESSION_HANDLER=redis://localhost:6379
+
+5. Configure web server:
+   - Use HTTPS only
+   - Enable HTTP/2
+   - Enable Gzip compression
+   - Set proper cache headers
+
+═══════════════════════════════════════════════════════════════════
+📊 MONITORING
+═══════════════════════════════════════════════════════════════════
+
+Monitor these metrics:
+  - Response time: < 200ms
+  - Database queries: < 20 per request
+  - Memory usage: < 128MB per request
+  - Error rate: < 0.1%
+
+Tools:
+  - Symfony Profiler (dev only!)
+  - MySQL slow query log
+  - Server logs (Apache/Nginx)
+  - Application logs (var/log/prod.log)
+
+═══════════════════════════════════════════════════════════════════
+📞 SUPPORT
+═══════════════════════════════════════════════════════════════════
+
+Application: HRFlow v1.0.0
+Symfony: 8.1.0
+PHP: 8.4.21
+Database: MySQL 8.0.32
+
+For detailed information, see:
+  - PRODUCTION_DEPLOYMENT.md
+  - .env.prod.local.example
+
+═══════════════════════════════════════════════════════════════════

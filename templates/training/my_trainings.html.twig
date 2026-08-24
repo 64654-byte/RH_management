@@ -1,0 +1,136 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Formations - HRFlow{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="page-header animate-in">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>
+                    <i class="bi bi-bookmark-fill text-primary me-2"></i> Mes Formations
+                </h1>
+                <p>Consultez l'ensemble de vos inscriptions aux formations.</p>
+            </div>
+            <a href="{{ path('training_catalog') }}" class="btn btn-hrflow">
+                <i class="bi bi-plus-lg"></i> Parcourir le catalogue
+            </a>
+        </div>
+    </div>
+
+    {% if enrollments|length > 0 %}
+        <div class="row g-3 animate-in">
+            {% for enrollment in enrollments %}
+                <div class="col-12">
+                    <div class="card-hrflow enrollment-card">
+                        <div class="card-body p-4">
+                            <div class="row align-items-center">
+                                {# Left: Training Info #}
+                                <div class="col-lg-6">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ enrollment.training.title }}</h6>
+                                        <p class="text-muted small mb-3">
+                                            <i class="bi bi-person-fill text-primary me-1"></i>
+                                            {{ enrollment.training.trainerName ?? 'Formateur à confirmer' }}
+                                        </p>
+
+                                        <div class="training-meta p-2 bg-light rounded-2 mb-3">
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <small class="text-muted fw-semibold">
+                                                        <i class="bi bi-calendar-event"></i> Début
+                                                    </small>
+                                                    <p class="mb-0 small fw-medium">{{ enrollment.training.startDate|date('d/m/Y') }}</p>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted fw-semibold">
+                                                        <i class="bi bi-clock"></i> Durée
+                                                    </small>
+                                                    <p class="mb-0 small fw-medium">{{ enrollment.training.getDurationLabel() }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {# Right: Status & Actions #}
+                                <div class="col-lg-6">
+                                    <div class="row align-items-center h-100">
+                                        <div class="col-md-8 mb-3 mb-md-0">
+                                            <div class="mb-2">
+                                                <small class="text-muted fw-semibold">Statut de l'inscription</small>
+                                                <p class="mb-1">
+                                                    <span class="badge text-bg-{{ enrollment.getStatusBadgeClass() }} fw-semibold">
+                                                        {{ enrollment.getStatusLabel() }}
+                                                    </span>
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <small class="text-muted fw-semibold">Certification</small>
+                                                <p class="mb-0">
+                                                    {% if enrollment.certificationObtained %}
+                                                        <span class="badge text-bg-success">
+                                                            <i class="bi bi-award-fill me-1"></i> Obtenue
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge text-bg-secondary">
+                                                            <i class="bi bi-circle me-1"></i> Non obtenue
+                                                        </span>
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="d-flex flex-column gap-2">
+                                                <a href="{{ path('training_show', {id: enrollment.training.id}) }}" class="btn btn-sm btn-hrflow-outline">
+                                                    <i class="bi bi-eye"></i> Voir détails
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {# Empty State #}
+        <div class="card-hrflow animate-in">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                <h5 class="mb-2">Aucune inscription</h5>
+                <p class="text-muted mb-4">Vous n'êtes inscrit à aucune formation pour le moment.</p>
+                <a href="{{ path('training_catalog') }}" class="btn btn-hrflow">
+                    <i class="bi bi-book-fill"></i> Parcourir le catalogue
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .enrollment-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid #6366f1;
+    }
+
+    .enrollment-card:hover {
+        box-shadow: 0 8px 24px rgba(99, 102, 241, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .training-meta {
+        border: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 768px) {
+        .col-lg-6 {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+{% endblock %}

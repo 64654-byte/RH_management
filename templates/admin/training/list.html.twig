@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Formations - Admin - HRFlow{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="page-header animate-in">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>
+                    <i class="bi bi-book-half text-primary me-2"></i> Gestion des Formations
+                </h1>
+                <p>Créez, modifiez et archivez les formations disponibles.</p>
+            </div>
+            <a href="{{ path('training_admin_new') }}" class="btn btn-hrflow">
+                <i class="bi bi-plus-lg"></i> Créer une formation
+            </a>
+        </div>
+    </div>
+
+    {# ─── Management Tabs ─── #}
+    <div class="row g-2 mb-4 animate-in">
+        <div class="col-auto">
+            <a href="{{ path('training_admin_list') }}" class="btn btn-hrflow-outline active">
+                <i class="bi bi-list-check"></i> Toutes les formations
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_enrollments') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-clipboard-check"></i> Inscriptions
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_history') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-clock-history"></i> Historique
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_certified') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-award"></i> Certifications
+            </a>
+        </div>
+    </div>
+
+    {# ─── Trainings Table ─── #}
+    {% if trainings|length > 0 %}
+        <div class="card-hrflow animate-in">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hrflow mb-0">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <i class="bi bi-file-text text-muted me-1"></i> Titre
+                                </th>
+                                <th>
+                                    <i class="bi bi-person text-muted me-1"></i> Formateur
+                                </th>
+                                <th>
+                                    <i class="bi bi-clock text-muted me-1"></i> Durée
+                                </th>
+                                <th>
+                                    <i class="bi bi-calendar text-muted me-1"></i> Début
+                                </th>
+                                <th>
+                                    <i class="bi bi-tag text-muted me-1"></i> Statut
+                                </th>
+                                <th class="text-end" style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for training in trainings %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ training.title }}</div>
+                                        <small class="text-muted d-block text-truncate" style="max-width: 250px;">
+                                            {{ training.description ? training.description|slice(0, 60) ~ '...' : 'Aucune description' }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 small">{{ training.trainerName ?? '—' }}</p>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark fw-semibold">
+                                            {{ training.getDurationLabel() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 small fw-medium">{{ training.startDate|date('d/m/Y') }}</p>
+                                    </td>
+                                    <td>
+                                        {% if training.status == 'published' %}
+                                            <span class="badge text-bg-success">Publié</span>
+                                        {% elseif training.status == 'draft' %}
+                                            <span class="badge text-bg-warning">Brouillon</span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">{{ training.getStatusLabel() }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            {% if training.status == 'draft' %}
+                                                <form method="POST" action="{{ path('training_admin_toggle_publish', {id: training.id}) }}" style="display: inline;">
+                                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('publish' ~ training.id) }}">
+                                                    <button type="submit" class="btn btn-outline-success action-btn" title="Publier">
+                                                        <i class="bi bi-upload"></i>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <form method="POST" action="{{ path('training_admin_toggle_publish', {id: training.id}) }}" style="display: inline;">
+                                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('publish' ~ training.id) }}">
+                                                    <button type="submit" class="btn btn-outline-warning action-btn" title="Retirer du catalogue">
+                                                        <i class="bi bi-download"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            <a href="{{ path('training_admin_edit', {id: training.id}) }}" class="btn btn-outline-primary action-btn" title="Modifier">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <form method="POST" action="{{ path('training_admin_delete', {id: training.id}) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette formation ?');">
+                                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete' ~ training.id) }}">
+                                                <button type="submit" class="btn btn-outline-danger action-btn" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        {# Empty State #}
+        <div class="card-hrflow animate-in">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                <h5 class="mb-2">Aucune formation créée</h5>
+                <p class="text-muted mb-4">Commencez par créer votre première formation.</p>
+                <a href="{{ path('training_admin_new') }}" class="btn btn-hrflow">
+                    <i class="bi bi-plus-lg"></i> Créer une formation
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .table-hrflow tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .table-hrflow tbody tr:hover {
+        background-color: #fafbff;
+    }
+
+    .btn-group-sm .btn {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    .action-btn {
+        border: 1px solid #e2e8f0 !important;
+        transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .text-truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+{% endblock %}

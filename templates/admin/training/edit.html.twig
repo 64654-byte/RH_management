@@ -1,0 +1,372 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier une Formation - HRFlow{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    {# ─── Page Header ─── #}
+    <div class="page-header animate-in mb-5">
+        <h1>
+            <i class="bi bi-pencil-fill text-primary me-2"></i> Modifier une Formation
+        </h1>
+        <p>Mettez à jour les informations de la formation : <strong>{{ training.title }}</strong></p>
+    </div>
+
+    {# ─── Form Container ─── #}
+    <div class="row justify-content-center animate-in">
+        <div class="col-lg-8">
+            <div class="card-hrflow">
+                {# ─── Form Header ─── #}
+                <div class="form-header-gradient p-4 border-bottom">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-pencil-square text-white me-2"></i> Détails de la Formation
+                    </h5>
+                </div>
+
+                {# ─── Form Body ─── #}
+                <div class="card-body p-5">
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'class': 'needs-validation'}}) }}
+
+                    {# ─── Title Field ─── #}
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            {{ form_widget(form.title, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Ex: Python Avancé'}}) }}
+                            {{ form_label(form.title) }}
+                        </div>
+                        {% if form.title.vars.errors|length > 0 %}
+                            <div class="alert alert-danger alert-sm mt-2 py-2" role="alert">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                {{ form_errors(form.title) }}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-info-circle me-1"></i> Le titre doit contenir entre 3 et 255 caractères
+                        </small>
+                    </div>
+
+                    {# ─── Description Field ─── #}
+                    <div class="mb-4">
+                        <label for="{{ form.description.vars.id }}" class="form-label fw-bold text-muted small">
+                            {{ form.description.vars.label }}
+                        </label>
+                        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'placeholder': 'Décrivez le contenu, les objectifs et les prérequis...', 'rows': 6}}) }}
+                        {% if form.description.vars.errors|length > 0 %}
+                            <div class="alert alert-danger alert-sm mt-2 py-2" role="alert">
+                                {{ form_errors(form.description) }}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-info-circle me-1"></i> Champ optionnel - Décrivez le contenu de la formation
+                        </small>
+                    </div>
+
+                    {# ─── Two Column Layout for Duration & Trainer ─── #}
+                    <div class="row g-3 mb-4">
+                        {# Duration Field #}
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.durationHours, {'attr': {'class': 'form-control form-control-lg', 'placeholder': '24', 'step': '0.5', 'min': '0'}}) }}
+                                {{ form_label(form.durationHours) }}
+                            </div>
+                            {% if form.durationHours.vars.errors|length > 0 %}
+                                <div class="alert alert-danger alert-sm mt-2 py-2" role="alert">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                    {{ form_errors(form.durationHours) }}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted d-block mt-2">
+                                <i class="bi bi-info-circle me-1"></i> Durée en heures (ex: 24)
+                            </small>
+                        </div>
+
+                        {# Trainer Name Field #}
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.trainerName, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Ex: Jean Dupont'}}) }}
+                                {{ form_label(form.trainerName) }}
+                            </div>
+                            {% if form.trainerName.vars.errors|length > 0 %}
+                                <div class="alert alert-danger alert-sm mt-2 py-2" role="alert">
+                                    {{ form_errors(form.trainerName) }}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted d-block mt-2">
+                                <i class="bi bi-info-circle me-1"></i> Champ optionnel - Nom du formateur
+                            </small>
+                        </div>
+                    </div>
+
+                    {# ─── Start Date Field ─── #}
+                    <div class="mb-4">
+                        <label for="{{ form.startDate.vars.id }}" class="form-label fw-bold text-muted small">
+                            {{ form.startDate.vars.label }}
+                        </label>
+                        {{ form_widget(form.startDate, {'attr': {'class': 'form-control form-control-lg'}}) }}
+                        {% if form.startDate.vars.errors|length > 0 %}
+                            <div class="alert alert-danger alert-sm mt-2 py-2" role="alert">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                {{ form_errors(form.startDate) }}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-info-circle me-1"></i> Sélectionnez la date et l'heure de début de la formation
+                        </small>
+                    </div>
+
+                    {# ─── Employees Field (Checkboxes) ─── #}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small">
+                            {{ form.employees.vars.label }}
+                        </label>
+                        
+                        {% if form.employees.vars.errors|length > 0 %}
+                            <div class="alert alert-danger alert-sm mb-3 py-2" role="alert">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                {{ form_errors(form.employees) }}
+                            </div>
+                        {% endif %}
+
+                        <div class="employees-checkboxes-group border rounded p-3" style="background-color: #f9fafb;">
+                            {% if form.employees|length > 0 %}
+                                <div class="row g-2">
+                                    {% for checkbox in form.employees %}
+                                        <div class="col-md-6 col-lg-4">
+                                            <div class="form-check">
+                                                {{ form_widget(checkbox, {'attr': {'class': 'form-check-input'}}) }}
+                                                {{ form_label(checkbox, null, {'label_attr': {'class': 'form-check-label fw-normal'}}) }}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning mb-0" role="alert">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    Aucun employé disponible pour la sélection.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if form.employees.vars.help %}
+                            <small class="text-muted d-block mt-2">
+                                <i class="bi bi-info-circle me-1"></i> {{ form.employees.vars.help }}
+                            </small>
+                        {% endif %}
+                    </div>
+
+                    {# ─── Status Field (Hidden) ─── #}
+                    <div class="d-none">
+                        {{ form_widget(form.status) }}
+                    </div>
+
+                    {# ─── Form Actions ─── #}
+                    <div class="d-flex gap-3 pt-4 border-top">
+                        <button type="submit" class="btn btn-hrflow btn-lg flex-grow-1">
+                            <i class="bi bi-check-lg me-2"></i> Enregistrer les Modifications
+                        </button>
+                        <a href="{{ path('training_admin_list') }}" class="btn btn-light border-2 border-secondary text-secondary btn-lg" style="min-width: 150px;">
+                            <i class="bi bi-x-lg me-2"></i> Annuler
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+
+            {# ─── Info Section ─── #}
+            <div class="alert alert-info mt-4 animate-in" role="alert">
+                <i class="bi bi-info-circle text-info me-2"></i>
+                <strong>Rappel :</strong> Vos modifications seront enregistrées dans la base de données. Les employés inscrits seront notifiés des changements.
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    {# ─── Form Header Gradient ─── #}
+    .form-header-gradient {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+    }
+
+    {# ─── Form Floating Labels ─── #}
+    .form-floating > .form-control,
+    .form-floating > .form-select {
+        border-radius: 0.625rem;
+        border: 1.5px solid #e2e8f0;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-floating > .form-control:focus,
+    .form-floating > .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.15);
+    }
+
+    .form-floating > label {
+        color: #64748b;
+        font-weight: 500;
+        font-size: 0.85rem;
+    }
+
+    {# ─── Form Control Large ─── #}
+    .form-control-lg,
+    .form-select-lg {
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+    }
+
+    {# ─── Form Controls ─── #}
+    .form-control,
+    .form-select {
+        border-radius: 0.625rem;
+        border: 1.5px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.15);
+    }
+
+    {# ─── Form Labels ─── #}
+    .form-label {
+        color: #374151;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        margin-bottom: 0.5rem;
+    }
+
+    {# ─── Error Messages ─── #}
+    .alert-danger {
+        background-color: #fee2e2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        border-radius: 0.5rem;
+    }
+
+    .alert-info {
+        background-color: #dbeafe;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        border-radius: 0.5rem;
+    }
+
+    {# ─── Help Text ─── #}
+    small.text-muted {
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    {# ─── Button Styles ─── #}
+    .btn-hrflow {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.625rem 1.5rem;
+        border-radius: 0.625rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+    }
+
+    .btn-hrflow:hover {
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        transform: translateY(-1px);
+    }
+
+    .btn-light {
+        background: #fff;
+        border: 2px solid #cbd5e1;
+        color: #64748b;
+        font-weight: 600;
+        padding: 0.625rem 1.5rem;
+        border-radius: 0.625rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn-light:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        color: #475569;
+    }
+
+    {# ─── Responsive ─── #}
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 1.5rem !important;
+        }
+
+        .form-floating > .form-control,
+        .form-control-lg {
+            padding: 0.625rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .d-flex.gap-3 {
+            flex-direction: column;
+        }
+
+        .d-flex.gap-3 > * {
+            min-width: 100%;
+        }
+
+        .btn-lg {
+            padding: 0.625rem 1rem !important;
+            font-size: 0.9rem !important;
+        }
+    }
+
+    {# ─── Animation ─── #}
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-in {
+        animation: fadeInUp 0.4s ease forwards;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .page-header p {
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    {# ─── Card Styling ─── #}
+    .card-hrflow {
+        background: #fff;
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        transition: all 0.2s ease;
+    }
+
+    .card-hrflow:hover {
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+    }
+</style>
+{% endblock %}

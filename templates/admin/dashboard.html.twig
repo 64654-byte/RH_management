@@ -1,0 +1,231 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="page-header animate-in">
+        <h1>Dashboard Administrateur</h1>
+        <p>Aperçu des formations et statistiques.</p>
+    </div>
+
+    {# ─── Statistiques ─── #}
+    <div class="row g-4 mb-5 animate-in">
+        <div class="col-md-3">
+            <div class="stat-card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-label">Employés actifs</div>
+                    <div class="stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ activeEmployees }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-label">Formations actives</div>
+                    <div class="stat-icon bg-success text-dark bg-opacity-25">
+                        <i class="bi bi-book"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ activeTrainings }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-label">Inscriptions en attente</div>
+                    <div class="stat-icon bg-warning text-dark bg-opacity-25">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ pendingEnrollments }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {# ─── Demandes d'inscriptions aux formations ─── #}
+        <div class="col-12 animate-in">
+            <div class="card-hrflow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title fw-bold mb-0">
+                            <i class="bi bi-clipboard-check text-primary me-2"></i> Demandes d'inscriptions aux formations en attente
+                        </h5>
+                        <a href="{{ path('training_admin_enrollments') }}" class="btn btn-sm btn-hrflow-outline">
+                            <i class="bi bi-arrow-right"></i> Voir toutes
+                        </a>
+                    </div>
+
+                    {% if recentPendingEnrollments|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hrflow">
+                                <thead>
+                                    <tr>
+                                        <th>Employé</th>
+                                        <th>Formation</th>
+                                        <th>Date d'inscription</th>
+                                        <th>Formateur</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for enrollment in recentPendingEnrollments|slice(0, 5) %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ enrollment.user.name }}</div>
+                                            <div class="small text-muted">{{ enrollment.user.email }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-medium">{{ enrollment.training.title }}</div>
+                                            <div class="small text-muted">{{ enrollment.training.getDurationLabel() }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="small">{{ enrollment.enrollmentDate|date('d/m/Y H:i') }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="small">{{ enrollment.training.trainerName ?? 'N/A' }}</div>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <form method="POST" action="{{ path('training_admin_enrollment_approve', {id: enrollment.id}) }}" style="display: inline;">
+                                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('approve' ~ enrollment.id) }}">
+                                                    <button type="submit" class="btn btn-success action-btn" title="Approuver">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ path('training_admin_enrollment_reject', {id: enrollment.id}) }}" style="display: inline;">
+                                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('reject' ~ enrollment.id) }}">
+                                                    <button type="submit" class="btn btn-danger action-btn" title="Refuser">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </form>
+                            </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-check2-circle text-success mb-3 fs-1"></i>
+                            <p class="mb-0">Aucune demande d'inscription aux formations en attente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-6">
+            <div class="card-hrflow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title fw-bold mb-0">
+                            <i class="bi bi-calendar-check text-primary me-2"></i> Demandes de congés récentes
+                        </h5>
+                        <a href="{{ path('admin_archives') }}#conges" class="btn btn-sm btn-hrflow-outline">
+                            <i class="bi bi-arrow-right"></i> Voir tout
+                        </a>
+                    </div>
+
+                    {% if recentLeaveRequests|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hrflow align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Employé</th>
+                                        <th>Type</th>
+                                        <th>Période</th>
+                                        <th>Motif / Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for leave in recentLeaveRequests %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">{{ leave.user.name }}</div>
+                                                <div class="small text-muted">{{ leave.user.email }}</div>
+                                            </td>
+                                            <td>{{ leave.getTypeLabel() }}</td>
+                                            <td>
+                                                <div>{{ leave.startDate|date('d/m/Y') }} - {{ leave.endDate|date('d/m/Y') }}</div>
+                                            </td>
+                                            <td>
+                                                <div class="small text-muted">{{ leave.reason }}</div>
+                                                <span class="badge bg-{{ leave.getStatusBadgeClass() }} mt-1">{{ leave.getStatusLabel() }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-calendar-x text-secondary mb-3 fs-1"></i>
+                            <p class="mb-0">Aucune demande de congé récente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card-hrflow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title fw-bold mb-0">
+                            <i class="bi bi-clock-history text-primary me-2"></i> Demandes d'autorisations récentes
+                        </h5>
+                        <a href="{{ path('admin_archives') }}#autorisations" class="btn btn-sm btn-hrflow-outline">
+                            <i class="bi bi-arrow-right"></i> Voir tout
+                        </a>
+                    </div>
+
+                    {% if recentPermissionRequests|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hrflow align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Employé</th>
+                                        <th>Date</th>
+                                        <th>Durée</th>
+                                        <th>Motif / Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for permission in recentPermissionRequests %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">{{ permission.user.name }}</div>
+                                                <div class="small text-muted">{{ permission.user.email }}</div>
+                                            </td>
+                                            <td>{{ permission.date|date('d/m/Y') }}</td>
+                                            <td>
+                                                {{ permission.startTime|date('H:i') }} - {{ permission.endTime|date('H:i') }}
+                                            </td>
+                                            <td>
+                                                <div class="small text-muted">{{ permission.reason }}</div>
+                                                <span class="badge bg-{{ permission.getStatusBadgeClass() }} mt-1">{{ permission.getStatusLabel() }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-clock text-secondary mb-3 fs-1"></i>
+                            <p class="mb-0">Aucune demande d'autorisation récente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

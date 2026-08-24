@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle autorisation{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="mb-4">
+                <a href="{{ path('employee_dashboard') }}" class="text-decoration-none text-muted mb-3 d-inline-block">
+                    <i class="bi bi-arrow-left me-1"></i> Retour au dashboard
+                </a>
+                <h2 class="fw-bold">Nouvelle demande d'autorisation</h2>
+                <p class="text-muted">Remplissez le formulaire pour signaler un retard ou une absence de courte durée.</p>
+            </div>
+
+            <div class="card-hrflow animate-in">
+                <div class="card-body p-4 p-md-5">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+                        
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-12">
+                                {{ form_row(form.type) }}
+                            </div>
+                        </div>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-4">
+                                {{ form_row(form.date) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.startTime) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.endTime) }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form_row(form.reason) }}
+                        </div>
+
+                        <div class="d-grid mt-5">
+                            <button type="submit" class="btn btn-hrflow btn-lg">
+                                Soumettre la demande <i class="bi bi-send ms-2"></i>
+                            </button>
+                        </div>
+                        
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script type="text/javascript">
+    (function() {
+        emailjs.init("hQGOS_MOAj6VzA3Ai");
+    })();
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form.needs-validation');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const btn = form.querySelector('button[type="submit"]');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = 'Envoi en cours... <i class="spinner-border spinner-border-sm ms-2"></i>';
+                btn.disabled = true;
+
+                const typeSelect = document.getElementById('permission_request_type');
+                const typeText = typeSelect.options[typeSelect.selectedIndex] ? typeSelect.options[typeSelect.selectedIndex].text : '';
+
+                const date = document.getElementById('permission_request_date').value;
+                const startTime = document.getElementById('permission_request_startTime').value;
+                const endTime = document.getElementById('permission_request_endTime').value;
+
+                const templateParams = {
+                    title: "Nouvelle Demande HRFlow",
+                    name: "Employé Connecté",
+                    employee_name: "{{ app.user.name|default(app.user.userIdentifier) }}",
+                    date_start: date + ' à ' + startTime,
+                    date_end: date + ' à ' + endTime,
+                    request_type: "Autorisation",
+                    request_sub_type: typeText,
+                    reason: document.getElementById('permission_request_reason').value,
+                    details: "Le " + date + " de " + startTime + " à " + endTime
+                };
+
+                emailjs.send("service_ak1s5we", "template_pmuk07p", templateParams)
+                    .then(function() {
+                        form.submit();
+                    }, function(error) {
+                        console.error('EmailJS Failed...', error);
+                        form.submit();
+                    });
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fiche Employé - {{ user.name }}{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    {# ─── Page Header ─── #}
+    <div class="d-flex justify-content-between align-items-start mb-5">
+        <div>
+            <a href="{{ path('admin_users') }}" class="text-decoration-none text-muted mb-3 d-inline-block">
+                <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-gradient-hrflow rounded-circle p-3 text-white" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-person fs-4"></i>
+                </div>
+                <div>
+                    <h1 class="fw-bold mb-0">{{ user.name }}</h1>
+                    <p class="text-muted mb-0">
+                        {% if 'ROLE_ADMIN' in user.roles %}
+                            <span class="badge bg-primary rounded-pill">Administrateur</span>
+                        {% elseif 'ROLE_EMPLOYEE' in user.roles %}
+                            <span class="badge bg-secondary rounded-pill">Employé</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn-hrflow">
+            <i class="bi bi-pencil-square me-2"></i> Modifier
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {# ─── Main Information Card ─── #}
+        <div class="col-lg-8">
+            <div class="card-hrflow animate-in">
+                <div class="card-header-gradient p-4 border-bottom">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-info-circle me-2"></i> Informations Personnelles
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="info-field">
+                                <label class="text-muted small fw-bold text-uppercase">Nom complet</label>
+                                <p class="fw-bold text-dark mt-2">{{ user.name }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-field">
+                                <label class="text-muted small fw-bold text-uppercase">Email</label>
+                                <p class="text-dark mt-2">
+                                    <a href="mailto:{{ user.email }}" class="text-primary text-decoration-none">
+                                        {{ user.email }}
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if profile %}
+                        <hr class="my-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="info-field">
+                                    <label class="text-muted small fw-bold text-uppercase">Téléphone</label>
+                                    <p class="text-dark mt-2">{{ profile.phone|default('—') }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-field">
+                                    <label class="text-muted small fw-bold text-uppercase">Département</label>
+                                    <p class="text-dark mt-2">{{ profile.department|default('—') }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="info-field">
+                                    <label class="text-muted small fw-bold text-uppercase">Poste</label>
+                                    <p class="text-dark mt-2">{{ profile.position|default('—') }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-field">
+                                    <label class="text-muted small fw-bold text-uppercase">Type de contrat</label>
+                                    <p class="text-dark mt-2">{{ profile.getContractTypeLabel()|default('—') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# ─── Documents Section ─── #}
+            {% if profile and profile.documents is not empty %}
+            <div class="card-hrflow mt-4 animate-in">
+                <div class="card-header-gradient p-4 border-bottom">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-file-earmark-text me-2"></i> Documents
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="documents-list">
+                        {% for document in profile.documents %}
+                        <div class="document-item border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold mb-1">
+                                        <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                                        Document #{{ loop.index }}
+                                    </h6>
+                                    <p class="small text-muted mb-0">{{ document }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {# ─── Sidebar ─── #}
+        <div class="col-lg-4">
+            <div class="card-hrflow animate-in">
+                <div class="card-header-gradient p-4 border-bottom">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-gear me-2"></i> Actions
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn-light border-2 border-primary text-primary">
+                            <i class="bi bi-pencil-square me-2"></i> Modifier les informations
+                        </a>
+                        <a href="{{ path('admin_users') }}" class="btn btn-light">
+                            <i class="bi bi-arrow-left me-2"></i> Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {# ─── Status Card ─── #}
+            <div class="card-hrflow mt-4 animate-in">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Status</h6>
+                    <div class="status-badge mb-3">
+                        {% if 'ROLE_ADMIN' in user.roles %}
+                            <span class="badge bg-primary rounded-pill px-3 py-2">
+                                <i class="bi bi-shield-check me-1"></i> Administrateur
+                            </span>
+                        {% elseif 'ROLE_EMPLOYEE' in user.roles %}
+                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                <i class="bi bi-person-check me-1"></i> Employé Actif
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# ─── Additional Info ─── #}
+            {% if profile and profile.address %}
+            <div class="card-hrflow mt-4 animate-in">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-geo-alt me-2"></i> Adresse
+                    </h6>
+                    <p class="small text-muted mb-0">{{ profile.address }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header-gradient {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+    }
+
+    .bg-gradient-hrflow {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    }
+
+    .info-field {
+        padding: 0.5rem 0;
+    }
+
+    .info-field label {
+        display: block;
+        letter-spacing: 0.05em;
+    }
+
+    .contract-item {
+        padding: 1rem 0;
+        border-color: #e2e8f0 !important;
+    }
+
+    .contract-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .status-badge .badge {
+        font-weight: 500;
+        font-size: 0.85rem;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-in {
+        animation: fadeInUp 0.4s ease forwards;
+    }
+</style>
+{% endblock %}

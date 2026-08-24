@@ -1,0 +1,175 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Employé{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="page-header animate-in">
+        <h1>Bienvenue, {{ app.user.name }} 👋</h1>
+        <p>Gérez vos congés et autorisations d'absence en toute simplicité.</p>
+    </div>
+
+    <div class="row g-4">
+        {# ─── Main Content (Left) ─── #}
+        <div class="col-lg-8">
+            {# Congés Récents #}
+            <div class="card-hrflow mb-4 animate-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title fw-bold mb-0">
+                            <i class="bi bi-calendar-check text-primary me-2"></i> Mes congés récents
+                        </h5>
+                        <a href="{{ path('employee_leave_new') }}" class="btn btn-sm btn-hrflow-outline">
+                            <i class="bi bi-plus-lg"></i> Nouveau
+                        </a>
+                    </div>
+
+                    {% if recentLeaves|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hrflow">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Période</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for leave in recentLeaves %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-medium">{{ leave.typeLabel }}</div>
+                                            <div class="small text-muted text-truncate" style="max-width: 200px;">
+                                                {{ leave.reason }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="small">
+                                                Du {{ leave.startDate|date('d/m/Y') }}
+                                                <br>Au {{ leave.endDate|date('d/m/Y') }}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-calendar-x mb-2 fs-2"></i>
+                            <p class="mb-0">Vous n'avez aucune demande de congé récente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Autorisations Récentes #}
+            <div class="card-hrflow animate-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title fw-bold mb-0">
+                            <i class="bi bi-clock-history text-primary me-2"></i> Mes autorisations récentes
+                        </h5>
+                        <a href="{{ path('employee_permission_new') }}" class="btn btn-sm btn-hrflow-outline">
+                            <i class="bi bi-plus-lg"></i> Nouvelle
+                        </a>
+                    </div>
+
+                    {% if recentPermissions|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hrflow">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Date & Heure</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for permission in recentPermissions %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-medium">{{ permission.typeLabel }}</div>
+                                            <div class="small text-muted text-truncate" style="max-width: 200px;">
+                                                {{ permission.reason }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-medium">{{ permission.date|date('d/m/Y') }}</div>
+                                            <div class="small text-muted">
+                                                {{ permission.startTime|date('H:i') }} - {{ permission.endTime|date('H:i') }}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-clock mb-2 fs-2"></i>
+                            <p class="mb-0">Vous n'avez aucune demande d'autorisation récente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# ─── Sidebar (Right) ─── #}
+        <div class="col-lg-4 animate-in">
+            <div class="card-hrflow sidebar-quick">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Actions rapides</h5>
+                    <div class="quick-actions d-flex flex-column">
+                        <a href="{{ path('employee_profile_show') }}" class="btn btn-light border-0 shadow-sm text-primary text-start mb-3" style="background: var(--hr-primary-bg);">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-white rounded-circle p-2 me-3 shadow-sm" style="color: var(--hr-primary);">
+                                    <i class="bi bi-person-badge fs-5 m-0"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">Mon Profil</div>
+                                    <small class="text-muted fw-normal">Fiche complète</small>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="{{ path('training_catalog') }}" class="btn btn-light border-0 shadow-sm text-primary text-start mb-3" style="background: var(--hr-primary-bg);">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-white rounded-circle p-2 me-3 shadow-sm" style="color: var(--hr-primary);">
+                                    <i class="bi bi-book fs-5 m-0"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">Parcourir les formations</div>
+                                    <small class="text-muted fw-normal">Catalogue disponible</small>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="{{ path('employee_leave_new') }}" class="btn btn-light border-0 shadow-sm text-primary text-start mb-3" style="background: var(--hr-primary-bg);">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-white rounded-circle p-2 me-3 shadow-sm" style="color: var(--hr-primary);">
+                                    <i class="bi bi-calendar-plus fs-5 m-0"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">Demander un congé</div>
+                                    <small class="text-muted fw-normal">Annuel, maladie, etc.</small>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="{{ path('employee_permission_new') }}" class="btn btn-light border-0 shadow-sm text-primary text-start" style="background: var(--hr-primary-bg);">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-white rounded-circle p-2 me-3 shadow-sm" style="color: var(--hr-primary);">
+                                    <i class="bi bi-clock-history fs-5 m-0"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">Demander une autorisation</div>
+                                    <small class="text-muted fw-normal">Retard, sortie, etc.</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

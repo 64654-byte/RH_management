@@ -1,0 +1,222 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Certifications - Admin - HRFlow{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="page-header animate-in">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>
+                    <i class="bi bi-award text-primary me-2"></i> Formations Certifiées
+                </h1>
+                <p>Consultez les formations pour lesquelles une certification a été obtenue.</p>
+            </div>
+            <a href="{{ path('training_admin_list') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-arrow-left"></i> Retour aux formations
+            </a>
+        </div>
+    </div>
+
+    {# ─── Management Tabs ─── #}
+    <div class="row g-2 mb-4 animate-in">
+        <div class="col-auto">
+            <a href="{{ path('training_admin_list') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-list-check"></i> Toutes les formations
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_enrollments') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-clipboard-check"></i> Inscriptions
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_history') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-clock-history"></i> Historique
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_certified') }}" class="btn btn-hrflow-outline active">
+                <i class="bi bi-award"></i> Certifications
+            </a>
+        </div>
+    </div>
+
+    {# ─── Stats Bar ─── #}
+    <div class="row g-3 mb-5 animate-in">
+        <div class="col-auto">
+            <div class="stat-badge">
+                <span class="text-muted small">Certifications obtenues</span>
+                <div class="fs-4 fw-bold text-success">{{ enrollments|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    {# ─── Certified List ─── #}
+    {% if enrollments|length > 0 %}
+        <div class="row g-3 animate-in">
+            {% for enrollment in enrollments %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card-hrflow certified-card h-100">
+                        {# Card Header #}
+                        <div class="card-header-certified p-4 border-bottom">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ enrollment.user.name }}</h6>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-envelope"></i> {{ enrollment.user.email }}
+                                    </p>
+                                </div>
+                                <span class="badge text-bg-success">
+                                    <i class="bi bi-award-fill me-1"></i> Certifié
+                                </span>
+                            </div>
+                        </div>
+
+                        {# Card Body #}
+                        <div class="card-body p-4">
+                            {# Training Info #}
+                            <div class="training-section mb-4 pb-4 border-bottom">
+                                <p class="text-muted small fw-semibold mb-1">
+                                    <i class="bi bi-book-fill text-primary"></i> Formation
+                                </p>
+                                <h6 class="fw-bold mb-2">{{ enrollment.training.title }}</h6>
+
+                                <div class="training-meta mt-2">
+                                    <div class="meta-item mb-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-person"></i> Formateur
+                                        </small>
+                                        <p class="mb-0 small fw-medium">{{ enrollment.training.trainerName ?? 'N/A' }}</p>
+                                    </div>
+
+                                    <div class="meta-item mb-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock"></i> Durée
+                                        </small>
+                                        <p class="mb-0 small fw-medium">{{ enrollment.training.getDurationLabel() }}</p>
+                                    </div>
+
+                                    <div class="meta-item">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar-event"></i> Début
+                                        </small>
+                                        <p class="mb-0 small fw-medium">{{ enrollment.training.startDate|date('d/m/Y') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# Enrollment Dates #}
+                            <div class="dates-section">
+                                <div class="date-item mb-3">
+                                    <small class="text-muted fw-semibold">
+                                        <i class="bi bi-calendar-check text-primary"></i> Inscription
+                                    </small>
+                                    <p class="mb-0 small">{{ enrollment.enrollmentDate|date('d/m/Y à H:i') }}</p>
+                                </div>
+
+                                <div class="date-item">
+                                    <small class="text-muted fw-semibold">
+                                        <i class="bi bi-check-circle text-success"></i> Certification obtenue
+                                    </small>
+                                    <p class="mb-0 small">{{ enrollment.createdAt|date('d/m/Y') }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Card Footer #}
+                        <div class="card-footer-certified p-3 border-top bg-light">
+                            <a href="{{ path('training_show', {id: enrollment.training.id}) }}" class="btn btn-sm btn-hrflow-outline w-100">
+                                <i class="bi bi-eye me-1"></i> Voir formation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {# Empty State #}
+        <div class="card-hrflow animate-in">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                <h5 class="mb-2">Aucune certification</h5>
+                <p class="text-muted mb-4">Aucune certification n'a encore été obtenue pour le moment.</p>
+                <a href="{{ path('training_admin_list') }}" class="btn btn-hrflow-outline">
+                    <i class="bi bi-arrow-left"></i> Retour aux formations
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .stat-badge {
+        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+        padding: 1rem;
+        border-radius: 0.75rem;
+        border-left: 4px solid #16a34a;
+    }
+
+    .certified-card {
+        border-left: 4px solid #16a34a;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .certified-card:hover {
+        box-shadow: 0 12px 24px rgba(22, 163, 74, 0.15);
+        transform: translateY(-4px);
+    }
+
+    .card-header-certified {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    }
+
+    .training-section {
+        background: #f8fafc;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        margin: -0.5rem 0 0 0;
+    }
+
+    .meta-item {
+        padding: 0.5rem 0;
+    }
+
+    .dates-section {
+        background: #fafbff;
+        padding: 1rem;
+        border-radius: 0.625rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .date-item {
+        padding-bottom: 0.75rem;
+    }
+
+    .date-item:not(:last-child) {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-footer-certified {
+        background-color: #f8fafc;
+    }
+
+    .btn-hrflow-outline {
+        transition: all 0.2s ease;
+    }
+
+    .btn-hrflow-outline:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 768px) {
+        .certified-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .col-md-6 {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+{% endblock %}

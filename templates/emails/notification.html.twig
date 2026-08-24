@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: 'Inter', Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f8fafc; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #eef2ff; padding-bottom: 20px; }
+        .header h1 { color: #4f46e5; margin: 0; font-size: 24px; }
+        .content { margin-bottom: 30px; }
+        .info-box { background-color: #eef2ff; border-left: 4px solid #6366f1; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
+        .footer { text-align: center; color: #64748b; font-size: 14px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+        .btn { display: inline-block; background-color: #6366f1; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Nouvelle demande d’{{ requestType|lower }}</h1>
+        </div>
+        
+        <div class="content">
+            <p>Bonjour Directeur,</p>
+            <p>Une nouvelle demande a été envoyée par l’employé sur la plateforme HRFlow.</p>
+            
+            <div class="info-box">
+                <p><strong>Nom de l’employé :</strong> {{ employeeName }}</p>
+                <p><strong>Type de demande :</strong> {{ requestType }} ({{ requestSubType }})</p>
+                <p><strong>Motif :</strong> {{ reason }}</p>
+                <p><strong>Détails :</strong> {{ details }}</p>
+            </div>
+            
+            <p>Merci de vérifier et valider cette demande depuis votre espace administrateur.</p>
+        </div>
+        
+        <div class="footer">
+            <p>Cordialement,<br>Service RH - HRFlow</p>
+        </div>
+    </div>
+</body>
+</html>

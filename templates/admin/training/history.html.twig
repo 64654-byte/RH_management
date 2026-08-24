@@ -1,0 +1,183 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des Formations - Admin - HRFlow{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="page-header animate-in">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>
+                    <i class="bi bi-clock-history text-primary me-2"></i> Historique des Formations
+                </h1>
+                <p>Consultez l'historique des formations terminées.</p>
+            </div>
+            <a href="{{ path('training_admin_list') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-arrow-left"></i> Retour aux formations
+            </a>
+        </div>
+    </div>
+
+    {# ─── Management Tabs ─── #}
+    <div class="row g-2 mb-4 animate-in">
+        <div class="col-auto">
+            <a href="{{ path('training_admin_list') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-list-check"></i> Toutes les formations
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_enrollments') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-clipboard-check"></i> Inscriptions
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_history') }}" class="btn btn-hrflow-outline active">
+                <i class="bi bi-clock-history"></i> Historique
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="{{ path('training_admin_certified') }}" class="btn btn-hrflow-outline">
+                <i class="bi bi-award"></i> Certifications
+            </a>
+        </div>
+    </div>
+
+    {# ─── Stats Bar ─── #}
+    <div class="row g-3 mb-5 animate-in">
+        <div class="col-auto">
+            <div class="stat-badge">
+                <span class="text-muted small">Formations terminées</span>
+                <div class="fs-4 fw-bold text-primary">{{ enrollments|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    {# ─── History List ─── #}
+    {% if enrollments|length > 0 %}
+        <div class="card-hrflow animate-in">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hrflow mb-0">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <i class="bi bi-person text-muted me-1"></i> Employé
+                                </th>
+                                <th>
+                                    <i class="bi bi-file-text text-muted me-1"></i> Formation
+                                </th>
+                                <th>
+                                    <i class="bi bi-person text-muted me-1"></i> Formateur
+                                </th>
+                                <th>
+                                    <i class="bi bi-calendar text-muted me-1"></i> Inscription
+                                </th>
+                                <th>
+                                    <i class="bi bi-calendar-check text-muted me-1"></i> Terminée
+                                </th>
+                                <th>
+                                    <i class="bi bi-award text-muted me-1"></i> Certification
+                                </th>
+                                <th class="text-end">Détails</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in enrollments %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ enrollment.user.name }}</div>
+                                        <small class="text-muted">{{ enrollment.user.email }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">{{ enrollment.training.title }}</div>
+                                        <small class="text-muted">{{ enrollment.training.getDurationLabel() }}</small>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 small">{{ enrollment.training.trainerName ?? '—' }}</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 small">{{ enrollment.enrollmentDate|date('d/m/Y') }}</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 small">{{ enrollment.createdAt|date('d/m/Y') }}</p>
+                                    </td>
+                                    <td>
+                                        {% if enrollment.certificationObtained %}
+                                            <span class="badge text-bg-success">
+                                                <i class="bi bi-award-fill me-1"></i> Obtenue
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">
+                                                <i class="bi bi-circle me-1"></i> Non obtenue
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{{ path('training_show', {id: enrollment.training.id}) }}" class="btn btn-sm btn-outline-primary" title="Voir formation">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        {# Empty State #}
+        <div class="card-hrflow animate-in">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                <h5 class="mb-2">Aucune formation terminée</h5>
+                <p class="text-muted mb-4">Il n'y a pas encore de formations marquées comme terminées.</p>
+                <a href="{{ path('training_admin_list') }}" class="btn btn-hrflow-outline">
+                    <i class="bi bi-arrow-left"></i> Retour aux formations
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .stat-badge {
+        background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);
+        padding: 1rem;
+        border-radius: 0.75rem;
+        border-left: 4px solid #6366f1;
+    }
+
+    .table-hrflow tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .table-hrflow tbody tr:hover {
+        background-color: #fafbff;
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-outline-primary {
+        border: 1px solid #e2e8f0 !important;
+        transition: all 0.2s ease;
+    }
+
+    .btn-outline-primary:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 768px) {
+        .table-responsive {
+            font-size: 0.9rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.4rem;
+            font-size: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="HRFlow - Gestion des congés et autorisations">
+        <title>{% block title %}HRFlow{% endblock %} | HRFlow</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🟣</text></svg>">
+
+        {# Bootstrap 5 CSS #}
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        {# Bootstrap Icons #}
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        {# Google Fonts - Inter #}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+        <style>
+            :root {
+                --hr-primary: #6366f1;
+                --hr-primary-dark: #4f46e5;
+                --hr-primary-light: #a5b4fc;
+                --hr-primary-bg: #eef2ff;
+                --hr-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+                --hr-gradient-soft: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 50%, #e0e7ff 100%);
+                --hr-shadow: 0 1px 3px rgba(0,0,0,0.08);
+                --hr-shadow-md: 0 4px 12px rgba(99,102,241,0.08);
+                --hr-shadow-lg: 0 8px 24px rgba(99,102,241,0.12);
+                --hr-radius: 1rem;
+                --hr-transition: all 0.2s ease;
+            }
+
+            * {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            }
+
+            body {
+                background: var(--hr-gradient-soft);
+                min-height: 100vh;
+                color: #1e293b;
+            }
+
+            /* ─── Navbar ─── */
+            .navbar-hrflow {
+                background: rgba(255,255,255,0.85);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border-bottom: 1px solid rgba(99,102,241,0.08);
+                box-shadow: var(--hr-shadow);
+                padding: 0.75rem 0;
+                transition: var(--hr-transition);
+            }
+
+            .navbar-brand-hrflow {
+                font-weight: 700;
+                font-size: 1.35rem;
+                color: var(--hr-primary) !important;
+                letter-spacing: -0.5px;
+            }
+
+            .navbar-brand-hrflow i {
+                font-size: 1.1rem;
+                margin-right: 0.35rem;
+            }
+
+            .nav-link-hrflow {
+                color: #475569 !important;
+                font-weight: 500;
+                font-size: 0.9rem;
+                padding: 0.5rem 1rem !important;
+                border-radius: 0.5rem;
+                transition: var(--hr-transition);
+            }
+
+            .nav-link-hrflow:hover,
+            .nav-link-hrflow.active {
+                color: var(--hr-primary) !important;
+                background: var(--hr-primary-bg);
+            }
+
+            .nav-link-hrflow i {
+                margin-right: 0.3rem;
+            }
+
+            /* ─── Cards ─── */
+            .card-hrflow {
+                background: #fff;
+                border: none;
+                border-radius: var(--hr-radius);
+                box-shadow: var(--hr-shadow);
+                transition: var(--hr-transition);
+                overflow: hidden;
+            }
+
+            .card-hrflow:hover {
+                box-shadow: var(--hr-shadow-md);
+                transform: translateY(-1px);
+            }
+
+            .card-hrflow .card-body {
+                padding: 1.5rem;
+            }
+
+            /* ─── Stat Cards ─── */
+            .stat-card {
+                background: #fff;
+                border: none;
+                border-radius: var(--hr-radius);
+                box-shadow: var(--hr-shadow);
+                transition: var(--hr-transition);
+                position: relative;
+                overflow: hidden;
+            }
+
+            .stat-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: var(--hr-gradient);
+            }
+
+            .stat-card:hover {
+                box-shadow: var(--hr-shadow-lg);
+                transform: translateY(-2px);
+            }
+
+            .stat-card .stat-icon {
+                width: 56px;
+                height: 56px;
+                border-radius: 0.875rem;
+                background: var(--hr-primary-bg);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+                color: var(--hr-primary);
+            }
+
+            .stat-card .stat-number {
+                font-size: 2rem;
+                font-weight: 700;
+                color: #1e293b;
+                line-height: 1;
+            }
+
+            .stat-card .stat-label {
+                font-size: 0.85rem;
+                color: #64748b;
+                font-weight: 500;
+            }
+
+            /* ─── Buttons ─── */
+            .btn-hrflow {
+                background: var(--hr-gradient);
+                border: none;
+                color: #fff;
+                font-weight: 600;
+                padding: 0.625rem 1.5rem;
+                border-radius: 0.625rem;
+                font-size: 0.9rem;
+                transition: var(--hr-transition);
+                box-shadow: 0 2px 8px rgba(99,102,241,0.25);
+            }
+
+            .btn-hrflow:hover {
+                background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+                color: #fff;
+                box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+                transform: translateY(-1px);
+            }
+
+            .btn-hrflow-outline {
+                background: transparent;
+                border: 2px solid var(--hr-primary);
+                color: var(--hr-primary);
+                font-weight: 600;
+                padding: 0.5rem 1.25rem;
+                border-radius: 0.625rem;
+                font-size: 0.9rem;
+                transition: var(--hr-transition);
+            }
+
+            .btn-hrflow-outline:hover {
+                background: var(--hr-primary);
+                color: #fff;
+                box-shadow: 0 2px 8px rgba(99,102,241,0.25);
+            }
+
+            /* ─── Tables ─── */
+            .table-hrflow {
+                border-collapse: separate;
+                border-spacing: 0;
+            }
+
+            .table-hrflow thead th {
+                background: #f8fafc;
+                font-weight: 600;
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #64748b;
+                border: none;
+                padding: 0.875rem 1rem;
+            }
+
+            .table-hrflow tbody td {
+                padding: 1rem;
+                border-bottom: 1px solid #f1f5f9;
+                vertical-align: middle;
+                font-size: 0.9rem;
+            }
+
+            .table-hrflow tbody tr:hover {
+                background: #fafbff;
+            }
+
+            .table-hrflow tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            /* ─── Badges ─── */
+            .badge-status {
+                font-size: 0.75rem;
+                font-weight: 600;
+                padding: 0.375rem 0.75rem;
+                border-radius: 2rem;
+                letter-spacing: 0.02em;
+            }
+
+            /* ─── Forms ─── */
+            .form-control:focus,
+            .form-select:focus {
+                border-color: var(--hr-primary-light);
+                box-shadow: 0 0 0 0.2rem rgba(99,102,241,0.15);
+            }
+
+            .form-label {
+                font-weight: 600;
+                font-size: 0.85rem;
+                color: #374151;
+                margin-bottom: 0.4rem;
+            }
+
+            .form-control,
+            .form-select {
+                border-radius: 0.625rem;
+                border: 1.5px solid #e2e8f0;
+                padding: 0.625rem 0.875rem;
+                font-size: 0.9rem;
+                transition: var(--hr-transition);
+            }
+
+            /* ─── Page Header ─── */
+            .page-header {
+                margin-bottom: 1.75rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.75rem;
+                font-weight: 700;
+                color: #1e293b;
+                margin-bottom: 0.25rem;
+            }
+
+            .page-header p {
+                color: #64748b;
+                font-size: 0.95rem;
+            }
+
+            /* ─── Action Buttons Row ─── */
+            .action-btn {
+                padding: 0.375rem 0.75rem;
+                border-radius: 0.5rem;
+                font-size: 0.8rem;
+                font-weight: 600;
+                transition: var(--hr-transition);
+                border: none;
+            }
+
+            .action-btn:hover {
+                transform: translateY(-1px);
+            }
+
+            /* ─── Flash Messages ─── */
+            .alert {
+                border: none;
+                border-radius: 0.75rem;
+                font-size: 0.9rem;
+                font-weight: 500;
+            }
+
+            /* ─── Quick Actions ─── */
+            .quick-actions .btn {
+                text-align: left;
+                padding: 1rem 1.25rem;
+                border-radius: 0.75rem;
+                margin-bottom: 0.5rem;
+                font-weight: 500;
+                transition: var(--hr-transition);
+            }
+
+            .quick-actions .btn i {
+                font-size: 1.25rem;
+                margin-right: 0.75rem;
+            }
+
+            /* ─── Content Area ─── */
+            .content-wrapper {
+                padding: 2rem 0;
+            }
+
+            /* ─── Empty State ─── */
+            .empty-state {
+                text-align: center;
+                padding: 3rem 1rem;
+                color: #94a3b8;
+            }
+
+            .empty-state i {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                color: var(--hr-primary-light);
+            }
+
+            /* ─── Animations ─── */
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(12px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .animate-in {
+                animation: fadeInUp 0.4s ease forwards;
+            }
+
+            .animate-in:nth-child(1) { animation-delay: 0.05s; }
+            .animate-in:nth-child(2) { animation-delay: 0.1s; }
+            .animate-in:nth-child(3) { animation-delay: 0.15s; }
+            .animate-in:nth-child(4) { animation-delay: 0.2s; }
+
+            /* ─── Sidebar (Desktop) ─── */
+            @media (min-width: 992px) {
+                .sidebar-quick {
+                    position: sticky;
+                    top: 5rem;
+                }
+            }
+        </style>
+
+        {% block stylesheets %}{% endblock %}
+    </head>
+    <body>
+        {# ─── Navigation Bar ─── #}
+        {% if app.user %}
+        <nav class="navbar navbar-expand-lg navbar-hrflow sticky-top">
+            <div class="container">
+                <a class="navbar-brand navbar-brand-hrflow" href="{{ path('app_home') }}">
+                    <i class="bi bi-layers-fill"></i> HRFlow
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') == 'admin_dashboard' ? 'active' }}" href="{{ path('admin_dashboard') }}">
+                                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') starts with 'admin_user' ? 'active' }}" href="{{ path('admin_users') }}">
+                                    <i class="bi bi-people-fill"></i> Gestion Personnel
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') starts with 'training_admin' ? 'active' }}" href="{{ path('training_admin_list') }}">
+                                    <i class="bi bi-book-fill"></i> Gestion Formations
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') == 'training_admin_enrollments' ? 'active' }}" href="{{ path('training_admin_enrollments') }}">
+                                    <i class="bi bi-clipboard-check"></i> Inscriptions
+                                    {% set pendingEnrollmentsCount = pendingEnrollmentsCount|default(0) %}
+                                    {% if pendingEnrollmentsCount > 0 %}
+                                        <span class="badge bg-danger ms-2">{{ pendingEnrollmentsCount }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') == 'admin_archives' ? 'active' }}" href="{{ path('admin_archives') }}">
+                                    <i class="bi bi-archive-fill"></i> Archives
+                                </a>
+                            </li>
+                        {% elseif is_granted('ROLE_EMPLOYEE') %}
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') == 'employee_dashboard' ? 'active' }}" href="{{ path('employee_dashboard') }}">
+                                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') == 'employee_profile_show' ? 'active' }}" href="{{ path('employee_profile_show') }}">
+                                    <i class="bi bi-person-badge-fill"></i> Mon Profil
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') starts with 'training_' ? 'active' }}" href="{{ path('training_catalog') }}">
+                                    <i class="bi bi-book-fill"></i> Catalogue Formations
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') == 'employee_leave_new' ? 'active' }}" href="{{ path('employee_leave_new') }}">
+                                    <i class="bi bi-calendar-plus"></i> Nouveau congé
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-hrflow {{ app.request.attributes.get('_route') == 'employee_permission_new' ? 'active' }}" href="{{ path('employee_permission_new') }}">
+                                    <i class="bi bi-clock-history"></i> Nouvelle autorisation
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link nav-link-hrflow dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> {{ app.user.name }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm" style="border-radius: 0.75rem;">
+                                <li>
+                                    <span class="dropdown-item-text text-muted small">
+                                        {{ app.user.email }}
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ path('app_logout') }}">
+                                        <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        {% endif %}
+
+        {# ─── Flash Messages ─── #}
+        {% if app.flashes|length > 0 %}
+        <div class="container mt-3">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ type }} alert-dismissible fade show" role="alert">
+                        {% if type == 'success' %}
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                        {% elseif type == 'danger' %}
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {% else %}
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                        {% endif %}
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {# ─── Main Content ─── #}
+        {% block body %}{% endblock %}
+
+        {# Bootstrap 5 JS #}
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+        {% block javascripts %}{% endblock %}
+    </body>
+</html>

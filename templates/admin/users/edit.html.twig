@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ user.name }}{% endblock %}
+
+{% block body %}
+<div class="container content-wrapper">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a href="{{ path('admin_users') }}" class="text-decoration-none text-muted mb-3 d-inline-block">
+                    <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+                </a>
+                <h2 class="fw-bold">Modifier le compte</h2>
+                <p class="text-muted">Mise à jour des informations de <strong>{{ user.name }}</strong>.</p>
+            </div>
+
+            <div class="card-hrflow animate-in">
+                <div class="card-body p-4 p-md-5">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+                        
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                {{ form_row(form.name) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.email) }}
+                            </div>
+                        </div>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <div>
+                                    {{ form_label(form.plainPassword) }}
+                                    {% if form.plainPassword.vars.errors|length > 0 %}
+                                        <div class="form-errors text-danger small fw-bold mb-2">
+                                            {{ form_errors(form.plainPassword) }}
+                                        </div>
+                                    {% endif %}
+                                    {{ form_widget(form.plainPassword) }}
+                                </div>
+                                <small class="text-muted d-block mt-2">Laissez vide si vous ne souhaitez pas modifier le mot de passe.</small>
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.roles) }}
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-5">
+                            <button type="submit" class="btn btn-hrflow btn-lg">
+                                <i class="bi bi-save me-2"></i> Enregistrer les modifications
+                            </button>
+                        </div>
+                        
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .form-errors {
+        color: #dc3545;
+        padding: 0.5rem 0;
+        display: block;
+    }
+
+    .form-errors li {
+        margin-bottom: 0.25rem;
+        list-style: none;
+    }
+
+    .form-errors li:before {
+        content: "⚠ ";
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
